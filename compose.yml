@@ -1,0 +1,77 @@
+version: "3.8"
+
+services:
+
+  db:
+
+    image: mysql:8.0
+
+    container_name: secapp-db
+
+    restart: always
+
+    environment:
+
+      MYSQL_ROOT_PASSWORD: root
+
+      MYSQL_DATABASE: secapp
+
+    ports:
+
+      - "3307:3306"
+
+    volumes:
+
+      - ./backend/init.sql:/docker-entrypoint-initdb.d/init.sql
+
+      - secapp_db_data:/var/lib/mysql
+
+  backend:
+
+    build:
+
+      context: ./backend
+
+    container_name: secapp-backend
+
+    restart: always
+
+    ports:
+
+      - "4001:4000"
+
+    depends_on:
+
+      - db
+
+    environment:
+
+      DB_HOST: db
+
+      DB_USER: root
+
+      DB_PASSWORD: root
+
+      DB_NAME: secapp
+
+  frontend:
+
+    build:
+
+      context: ./frontend
+
+    container_name: secapp-frontend
+
+    restart: always
+
+    ports:
+
+      - "5174:5174"
+
+    depends_on:
+
+      - backend
+
+volumes:
+
+  secapp_db_data:
