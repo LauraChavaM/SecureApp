@@ -1,7 +1,7 @@
 const express = require('express');
 const cors = require('cors');
 const mysql = require('mysql2');
-const { exec } = require('child_process');
+const { execFile } = require('child_process');
 const bcrypt = require('bcrypt');
 
 const app = express();
@@ -75,6 +75,30 @@ app.post('/api/ping', (req, res) => {
   });
 
 });
+
+// path.basename() se queda solo con el nombre del archivo y descarta
+// cualquier componente de ruta (../, /, etc.). Si lo que mandó el
+// usuario no sobrevive intacto a ese recorte, es que traía una ruta.
+const safeName = path.basename(file);
+if (safeName !== file) {
+  return res.status(400).json({ error: 'Nombre de archivo inválido' });
+}
+
+const logsDir = path.join(__dirname, 'logs');
+const logPath = path.join(logsDir, safeName);
+
+// Defensa adicional: confirmar que la ruta resuelta sigue dentro de logsDir
+if (!logPath.startsWith(logsDir + path.sep)) {
+  return res.status(400).json({ error: 'Ruta inválida' });
+}
+
+fs.readFile(logPath, 'utf8', (err, data) => {
+  if (err) {
+    return res.status(404).json({ error: 'Archivo no encontrado' });
+  }
+  return res.json({ file: safeName, content: data });
+});
+
 
 app.get('/', (req, res) => {
   res.json({ message: 'App backend corriendo.' });
