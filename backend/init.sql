@@ -6,5 +6,5 @@ CREATE TABLE IF NOT EXISTS users (
 );
 
 INSERT INTO users (username, password, is_admin) VALUES
-('admin', 'SuperAdmin123!', TRUE),
-('juan', 'juan123', FALSE);
+('admin', '$2b$10$IWLhle49Mhg93un5c/n64.qiBQz3Plwh.ql/iq17W5MXHA8WD3huK', TRUE),
+('juan', '$2b$10$BTCZb/Oz9z0aLTl/sabnkOxbZn/iKnezil/UflciutNi5TeGolLjG', FALSE);
