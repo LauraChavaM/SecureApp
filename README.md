@@ -1,39 +1,32 @@
-# SecureApp 
+# SecureApp
 
-React (frontend) + Express (backend) + MySQL (contenedor).
+The hardened version of [VulnerableApp](https://github.com/LauraChavaM/VulnerableApp), built for a Cybersecurity and Cyberdefense course. It keeps the same features and fixes three OWASP Top 10 flaws.
 
-## Estructura
+**Stack:** React (Vite), Node.js/Express, MySQL 8, bcrypt, Docker Compose. The interface and code comments are in Spanish.
 
-```
-secapp/
-├── docker-compose.yml
-├── backend/
-│   ├── server.js
-│   ├── init.sql
-│   ├── package.json
-│   └── Dockerfile
-└── frontend/
-    ├── src/ (App.jsx, main.jsx, index.css)
-    ├── index.html
-    ├── package.json
-    ├── vite.config.js
-    └── Dockerfile
-```
+## Run it
 
-## Cómo correrlo
-
-1. Descomprime el zip completo en una carpeta o clona el repo.
-2. Abre PowerShell **dentro de la carpeta `secapp`** (donde está `docker-compose.yml`):
-   ```powershell
-   cd secapp
-   docker compose up --build
-   ```
-3. Abre:
-   - Frontend: http://localhost:5174
-   - Backend: http://localhost:4001
-
-Para resetear todo:
-```powershell
-docker compose down -v
+```bash
+git clone https://github.com/LauraChavaM/SecureApp.git
+cd SecureApp
 docker compose up --build
 ```
+
+- Frontend: http://localhost:5174
+- API: http://localhost:4001
+
+The ports differ from VulnerableApp, so both can run side by side. Test users are `admin` / `SuperAdmin123!` and `juan` / `juan123`, stored as bcrypt hashes. `docker compose down -v` resets the database.
+
+## Fixes
+
+| Flaw | OWASP Top 10:2025 | Fix | Same attack now |
+|---|---|---|---|
+| SQL injection | A05 Injection | Parameterized query; password checked against a bcrypt hash | `' OR 1=1 #` is rejected (401) |
+| Command injection | A05 Injection | `execFile` without a shell, plus an allow-list of host characters | `127.0.0.1; id` is rejected (400) |
+| Path traversal | A01 Broken Access Control | Only bare file names accepted, and the path must stay inside `logs/` | `../server.js` is rejected (400) |
+
+Login also returns generic errors and never sends back the password.
+
+## Not covered
+
+This is a course exercise, not production code. The ping and log endpoints need no authentication, CORS is open to any origin, the app connects to MySQL as root, and there is no rate limiting.
